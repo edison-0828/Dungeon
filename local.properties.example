@@ -1,0 +1,5 @@
+# Public H5 ad-unit identifiers supplied by TapTap's mini-game ad channel.
+# Copy to local.properties (ignored by Git). Do not use APK placement identifiers.
+ad.reward.unit=
+# Optional. No automatic interstitial placement is added by this integration.
+ad.interstitial.unit=

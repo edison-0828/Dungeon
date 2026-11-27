@@ -181,6 +181,21 @@ public abstract class PlatformSupport {
 		void onFinished();
 	}
 
+	public interface CloudSaveListener {
+		void onSuccess(String data);
+		void onFailure(String reason);
+	}
+
+	public boolean supportsCloudSave() { return false; }
+	public boolean cloudSaveAutomatic() { return false; }
+	public void cloudSaveAutomatic(boolean enabled) {}
+	public void inspectCloudSave(CloudSaveListener listener) { listener.onFailure("unavailable"); }
+	public void uploadCloudSave(String data, String expected, CloudSaveListener listener) { listener.onFailure("unavailable"); }
+	public void downloadCloudSave(String expected, CloudSaveListener listener) { listener.onFailure("unavailable"); }
+	public void cloudSaveChanged(String data) {}
+	public void cloudSaveRestored(String expected) {}
+	public void reloadAfterCloudRestore() {}
+
 	public boolean supportsRewardedAds() {
 		return false;
 	}

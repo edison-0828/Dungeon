@@ -782,6 +782,7 @@ public class WndSettings extends WndTabbed {
 		CheckBox chkUpdates;
 		CheckBox chkBetas;
 		CheckBox chkWifi;
+		RedButton btnCloudSave;
 
 		@Override
 		protected void createChildren() {
@@ -829,6 +830,13 @@ public class WndSettings extends WndTabbed {
 				}
 			}
 
+			if (Game.platform.supportsCloudSave()) {
+				btnCloudSave = new RedButton(Messages.get(WndCloudSave.class, "title")) {
+					@Override protected void onClick() { Game.scene().addToFront(new WndCloudSave()); }
+				};
+				add(btnCloudSave);
+			}
+
 			if (!DeviceCompat.isDesktop()){
 				chkWifi = new CheckBox(Messages.get(this, "wifi")){
 					@Override
@@ -870,6 +878,10 @@ public class WndSettings extends WndTabbed {
 			if (chkWifi != null){
 				chkWifi.setRect(0, pos + GAP, width, BTN_HEIGHT);
 				pos = chkWifi.bottom();
+			}
+			if (btnCloudSave != null) {
+				btnCloudSave.setRect(0, pos + 4*GAP, width, BTN_HEIGHT);
+				pos = btnCloudSave.bottom();
 			}
 
 			height = pos;

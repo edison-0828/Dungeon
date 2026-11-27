@@ -822,6 +822,7 @@ public class GameScene extends PixelScene {
 			Dungeon.saveAll();
 			Badges.saveGlobal();
 			Journal.saveGlobal();
+			com.shatteredpixel.shatteredpixeldungeon.CloudSave.changed();
 		} catch (IOException e) {
 			ShatteredPixelDungeon.reportException(e);
 		}

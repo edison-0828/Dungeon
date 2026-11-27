@@ -393,6 +393,7 @@ public enum Rankings {
 
 		try {
 			FileUtils.bundleToFile( RANKINGS_FILE, bundle);
+			CloudSave.changed();
 		} catch (IOException e) {
 			ShatteredPixelDungeon.reportException(e);
 		}

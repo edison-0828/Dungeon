@@ -712,6 +712,7 @@ public class Dungeon {
 			saveLevel( GamesInProgress.curSlot );
 
 			GamesInProgress.set( GamesInProgress.curSlot );
+			CloudSave.changed();
 
 		}
 	}
@@ -853,6 +854,7 @@ public class Dungeon {
 		FileUtils.overwriteFile(GamesInProgress.gameFile(save), 1);
 		
 		GamesInProgress.delete( save );
+		CloudSave.changed();
 	}
 	
 	public static void preview( GamesInProgress.Info info, Bundle bundle ) {

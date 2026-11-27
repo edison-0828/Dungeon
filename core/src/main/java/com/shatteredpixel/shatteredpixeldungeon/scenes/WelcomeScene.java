@@ -190,9 +190,20 @@ public class WelcomeScene extends PixelScene {
 			add(changes);
 		} else {
 			okay.text(Messages.get(TitleScene.class, "enter"));
-			okay.setRect(btnAreaLeft, buttonY, buttonAreaWidth, 20);
+			boolean cloudAvailable = Game.platform.supportsCloudSave();
+			okay.setRect(btnAreaLeft, buttonY, cloudAvailable ? buttonAreaWidth/2-1 : buttonAreaWidth, 20);
 			okay.icon(Icons.get(Icons.ENTER));
 			add(okay);
+			if (cloudAvailable) {
+				StyledButton cloud = new StyledButton(Chrome.Type.GREY_BUTTON_TR,
+						Messages.get(com.shatteredpixel.shatteredpixeldungeon.windows.WndCloudSave.class, "title"), 6) {
+					@Override protected void onClick() {
+						Game.scene().addToFront(new com.shatteredpixel.shatteredpixeldungeon.windows.WndCloudSave());
+					}
+				};
+				cloud.setRect(okay.right()+2, buttonY, buttonAreaWidth/2-1, 20);
+				add(cloud);
+			}
 		}
 
 		RenderedTextBlock text = PixelScene.renderTextBlock(6);

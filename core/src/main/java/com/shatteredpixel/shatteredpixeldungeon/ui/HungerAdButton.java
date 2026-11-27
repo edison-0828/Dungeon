@@ -65,12 +65,16 @@ public class HungerAdButton extends StyledButton {
 		if (busy || Dungeon.hero == null || Game.platform == null) return;
 		busy = true;
 		enable(false);
+		final com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero recipient = Dungeon.hero;
 		Game.platform.showRewardedAd(new PlatformSupport.RewardedAdListener() {
+			private boolean received;
 			@Override
 			public void onResult(int kind) {
+				if (received) return;
+				received = true;
 				busy = false;
 				enable(true);
-				if (Dungeon.hero == null) return;
+				if (Dungeon.hero != recipient || !recipient.isAlive()) return;
 				if (kind == PlatformSupport.RewardedAdListener.REWARDED) {
 					if (SPDSettings.adFoodLeft() > 0) grant();
 					else GLog.w(Messages.get(HungerAdButton.class, "limit"));
@@ -96,5 +100,6 @@ public class HungerAdButton extends StyledButton {
 			Dungeon.level.drop(food, Dungeon.hero.pos).sprite.drop();
 			GLog.w(Messages.get(HungerAdButton.class, "dropped", food.quantity()));
 		}
+		try { Dungeon.saveAll(); } catch (java.io.IOException error) { Game.reportException(error); }
 	}
 }

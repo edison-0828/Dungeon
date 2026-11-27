@@ -97,6 +97,45 @@ public class WebPlatformSupport extends PlatformSupport {
 	private boolean adBusy;
 
 	@Override
+	public boolean supportsCloudSave() { return TapCloudBridge.available(); }
+	@Override
+	public boolean cloudSaveAutomatic() { return TapCloudBridge.automatic(); }
+	@Override
+	public void cloudSaveAutomatic(boolean enabled) { TapCloudBridge.automatic(enabled); }
+	@Override
+	public void inspectCloudSave(CloudSaveListener listener) {
+		TapCloudBridge.inspect(cloudCallback(listener, true), cloudCallback(listener, false));
+	}
+	@Override
+	public void uploadCloudSave(String data, String expected, CloudSaveListener listener) {
+		TapCloudBridge.upload(data, expected, cloudCallback(listener, true), cloudCallback(listener, false));
+	}
+	@Override
+	public void downloadCloudSave(String expected, CloudSaveListener listener) {
+		TapCloudBridge.download(expected, cloudCallback(listener, true), cloudCallback(listener, false));
+	}
+	@Override
+	public void cloudSaveChanged(String data) { TapCloudBridge.queue(data); }
+	@Override
+	public void cloudSaveRestored(String expected) { TapCloudBridge.restored(expected); }
+	@Override
+	public void reloadAfterCloudRestore() { TapCloudBridge.reload(); }
+
+	private TapCloudBridge.Callback cloudCallback(final CloudSaveListener listener, final boolean success) {
+		return new TapCloudBridge.Callback() {
+			@Override
+			public void accept(final String value) {
+				postAd(new Runnable() {
+					@Override
+					public void run() {
+						if (success) listener.onSuccess(value); else listener.onFailure(value);
+					}
+				});
+			}
+		};
+	}
+
+	@Override
 	public boolean supportsRewardedAds() {
 		return TapAdBridge.rewardedAvailable();
 	}

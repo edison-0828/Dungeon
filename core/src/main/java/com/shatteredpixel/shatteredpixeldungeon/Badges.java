@@ -337,6 +337,7 @@ public class Badges {
 			try {
 				FileUtils.bundleToFile(BADGES_FILE, bundle);
 				saveNeeded = false;
+				CloudSave.changed();
 			} catch (IOException e) {
 				ShatteredPixelDungeon.reportException(e);
 			}

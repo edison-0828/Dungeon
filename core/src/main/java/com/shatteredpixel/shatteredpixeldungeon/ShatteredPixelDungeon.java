@@ -56,6 +56,11 @@ public class ShatteredPixelDungeon extends Game {
 	
 	@Override
 	public void create() {
+		try {
+			CloudSave.recoverInterruptedRestore();
+		} catch (java.io.IOException error) {
+			throw new com.badlogic.gdx.utils.GdxRuntimeException("Could not recover the local save backup", error);
+		}
 		super.create();
 
 		updateSystemUI();

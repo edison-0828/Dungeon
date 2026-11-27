@@ -51,3 +51,28 @@ tasks.register('distWeb', JavaExec) {
     jvmArgs '-Xmx4g'
     workingDir = project.projectDir
 }
+
+tasks.register('testTapBridges', Exec) {
+    group = 'verification'
+    description = 'Exercise H5 ad and cloud SDK callbacks without contacting TapTap.'
+    workingDir = project.projectDir
+    commandLine 'node', '--test', 'tests/tap-ads.test.cjs', 'tests/tap-cloud.test.cjs'
+}
+
+sourceSets {
+    cloudSaveTest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.runtimeClasspath
+    }
+}
+
+tasks.register('cloudSaveRegression', JavaExec) {
+    group = 'verification'
+    description = 'Verify cloud profile validation, replacement, rollback and crash recovery in a temporary directory.'
+    dependsOn cloudSaveTestClasses
+    classpath = sourceSets.cloudSaveTest.runtimeClasspath
+    mainClass = 'CloudSaveRegression'
+    args project(':core').file('src/main/assets').absolutePath
+}
+
+tasks.named('check') { dependsOn testTapBridges, cloudSaveRegression }

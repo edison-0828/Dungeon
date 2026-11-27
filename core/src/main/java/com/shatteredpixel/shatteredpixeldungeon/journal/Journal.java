@@ -74,6 +74,7 @@ public class Journal {
 		try {
 			FileUtils.bundleToFile( JOURNAL_FILE, bundle );
 			saveNeeded = false;
+			com.shatteredpixel.shatteredpixeldungeon.CloudSave.changed();
 		} catch (IOException e) {
 			ShatteredPixelDungeon.reportException(e);
 		}

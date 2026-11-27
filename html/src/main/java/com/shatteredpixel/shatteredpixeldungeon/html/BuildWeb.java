@@ -80,6 +80,8 @@ public class BuildWeb {
 		File webapp = new File(output, "webapp");
 		writeWalletAssets(moduleDir, webapp);
 		writeAdAssets(moduleDir, webapp);
+		Files.copy(new File(moduleDir, "cloud/tap-cloud.js").toPath(),
+				new File(webapp, "scripts/tap-cloud.js").toPath(), StandardCopyOption.REPLACE_EXISTING);
 		File index = new File(webapp, "index.html");
 		String html = Files.readString(index.toPath(), StandardCharsets.UTF_8);
 		html = insertPageChrome(html);
@@ -180,6 +182,9 @@ public class BuildWeb {
 					+ "<script src=\"scripts/tap-ads.js\"></script>\n        "
 					+ game;
 			html = html.replace(game, block);
+		}
+		if (!html.contains("scripts/tap-cloud.js")) {
+			html = html.replace(game, "<script src=\"scripts/tap-cloud.js\"></script>\n        " + game);
 		}
 		return html;
 	}

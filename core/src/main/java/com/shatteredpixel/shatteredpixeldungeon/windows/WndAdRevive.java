@@ -81,12 +81,16 @@ public class WndAdRevive extends Window {
 		}
 		busy = true;
 		btnWatch.enable(false);
+		final com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero recipient = Dungeon.hero;
 		Game.platform.showRewardedAd(new PlatformSupport.RewardedAdListener() {
+			private boolean received;
 			@Override
 			public void onResult(int kind) {
+				if (received) return;
+				received = true;
 				busy = false;
 				if (btnWatch.parent != null) btnWatch.enable(true);
-				if (closed || Dungeon.hero == null) return;
+				if (closed || Dungeon.hero != recipient) return;
 				if (kind == PlatformSupport.RewardedAdListener.REWARDED) {
 					if (Dungeon.hero.adReviveUsed) {
 						giveUp();
@@ -94,6 +98,7 @@ public class WndAdRevive extends Window {
 					}
 					closed = true;
 					Dungeon.hero.reviveFromAd();
+					try { Dungeon.saveAll(); } catch (java.io.IOException error) { Game.reportException(error); }
 					hide();
 				} else if (kind == PlatformSupport.RewardedAdListener.CLOSED) {
 					GLog.w(Messages.get(WndAdRevive.class, "closed"));
