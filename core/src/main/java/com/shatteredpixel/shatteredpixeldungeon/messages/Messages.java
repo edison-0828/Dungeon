@@ -81,30 +81,19 @@ public class Messages {
 	}
 
 	public static void setup( Languages lang ){
+		lang = Languages.CHI_SMPL;
 		//seeing as missing keys are part of our process, this is faster than throwing an exception
 		I18NBundle.setExceptionOnMissingKey(false);
 
 		//store language and locale info for various string logic
 		Messages.lang = lang;
-		Locale bundleLocal;
-		if (lang == Languages.ENGLISH){
-			locale = Locale.ENGLISH;
-			bundleLocal = Locale.ROOT; //english is source, uses root locale for fetching bundle
-		} else {
-			locale = new Locale(lang.code());
-			bundleLocal = locale;
-		}
+		locale = Locale.SIMPLIFIED_CHINESE;
 		formatters.clear();
 
 		bundles = new ArrayList<>();
 		for (String file : prop_files) {
-			if (bundleLocal.getLanguage().equals("id")){
-				//This is a really silly hack to fix some platforms using "id" for indonesian and some using "in" (Android 14- mostly).
-				//So if we detect "id" then we treat "###_in" as the base bundle so that it gets loaded instead of English.
-				bundles.add(I18NBundle.createBundle(Gdx.files.internal(file + "_in"), bundleLocal));
-			} else {
-				bundles.add(I18NBundle.createBundle(Gdx.files.internal(file), bundleLocal));
-			}
+			// Load Chinese as the root bundle, without falling back to another language.
+			bundles.add(I18NBundle.createBundle(Gdx.files.internal(file + "_zh"), Locale.ROOT));
 		}
 	}
 

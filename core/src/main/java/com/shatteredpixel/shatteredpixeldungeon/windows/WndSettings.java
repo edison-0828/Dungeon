@@ -67,7 +67,6 @@ public class WndSettings extends WndTabbed {
 	private InputTab    input;
 	private DataTab     data;
 	private AudioTab    audio;
-	private LangsTab    langs;
 
 	public static int last_index = 0;
 
@@ -110,7 +109,7 @@ public class WndSettings extends WndTabbed {
 		input.setSize(width, 0);
 		height = Math.max(height, input.height());
 
-		if (DeviceCompat.hasHardKeyboard() || ControllerHandler.isControllerConnected()) {
+		if (!DeviceCompat.isWeb() && (DeviceCompat.hasHardKeyboard() || ControllerHandler.isControllerConnected())) {
 			add( input );
 			Image icon;
 			if (ControllerHandler.controllerActive || !DeviceCompat.hasHardKeyboard()){
@@ -156,46 +155,13 @@ public class WndSettings extends WndTabbed {
 			}
 		});
 
-		langs = new LangsTab();
-		langs.setSize(width, 0);
-		height = Math.max(height, langs.height());
-		add( langs );
-
-
-		IconTab langsTab = new IconTab(Icons.get(Icons.LANGS)){
-			@Override
-			protected void select(boolean value) {
-				super.select(value);
-				langs.visible = langs.active = value;
-				if (value) last_index = 5;
-			}
-
-			@Override
-			protected void createChildren() {
-				super.createChildren();
-				switch(Messages.lang().status()){
-					case X_UNFINISH:
-						icon.hardlight(1.5f, 0, 0);
-						break;
-					case __UNREVIEW:
-						icon.hardlight(1.5f, 0.75f, 0f);
-						break;
-				}
-			}
-
-		};
-		add( langsTab );
-
 		resize(width, (int)Math.ceil(height));
 
 		layoutTabs();
 
-		if (tabs.size() == 5 && last_index >= 3){
-			//input tab isn't visible
-			select(last_index-1);
-		} else {
-			select(last_index);
-		}
+		int selected = last_index;
+		if (input.parent == null && selected >= 3) selected--;
+		select(Math.max(0, Math.min(selected, tabs.size()-1)));
 
 	}
 
@@ -381,7 +347,7 @@ public class WndSettings extends WndTabbed {
 			//add slider for UI size only if device has enough space to support it
 			float wMin = Game.width / PixelScene.MIN_WIDTH_FULL;
 			float hMin = Game.height / PixelScene.MIN_HEIGHT_FULL;
-			if (Math.min(wMin, hMin) >= 2*Game.density){
+			if (!DeviceCompat.isWeb() && Math.min(wMin, hMin) >= 2*Game.density){
 				optUIMode = new OptionSlider(
 						Messages.get(this, "ui_mode"),
 						Messages.get(this, "mobile"),

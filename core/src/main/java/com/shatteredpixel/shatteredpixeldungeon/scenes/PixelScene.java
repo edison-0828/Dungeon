@@ -323,6 +323,7 @@ public class PixelScene extends Scene {
 	}
 
 	public static boolean landscape(){
+		if (DeviceCompat.isWeb()) return false;
 		return SPDSettings.interfaceSize() > 0 || Game.width > Game.height;
 	}
 

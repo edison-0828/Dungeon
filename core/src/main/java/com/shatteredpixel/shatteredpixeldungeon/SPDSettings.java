@@ -73,6 +73,7 @@ public class SPDSettings extends GameSettings {
 	}
 
 	public static boolean landscape(){
+		if (DeviceCompat.isWeb()) return false;
 		return getBoolean(KEY_LANDSCAPE, false);
 	}
 	
@@ -138,6 +139,7 @@ public class SPDSettings extends GameSettings {
 	}
 
 	public static int interfaceSize(){
+		if (DeviceCompat.isWeb()) return 0;
 		int size = getInt( KEY_UI_SIZE, DeviceCompat.isDesktop() ? 2 : 0 );
 		if (size > 0){
 			//force mobile UI if there is not enough space for full UI
@@ -420,16 +422,11 @@ public class SPDSettings extends GameSettings {
 	public static final String KEY_LANG         = "language";
 	
 	public static void language(Languages lang) {
-		put( KEY_LANG, lang.code());
+		put( KEY_LANG, Languages.CHI_SMPL.code());
 	}
 	
 	public static Languages language() {
-		String code = getString(KEY_LANG, "");
-		if (code == null || code.isEmpty()) {
-			language(Languages.CHI_SMPL);
-			return Languages.CHI_SMPL;
-		}
-		return Languages.matchCode(code);
+		return Languages.CHI_SMPL;
 	}
 
 	//Window management (desktop only atm)

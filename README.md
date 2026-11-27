@@ -1,5 +1,7 @@
 # Shattered Pixel Dungeon
 
+本分支以 **TapTap H5、手机触屏、竖屏、简体中文** 为默认开发与分发目标。构建和手机适配约定见 [TapTap H5 开发说明](docs/taptap-h5-development.md)。
+
 [Shattered Pixel Dungeon](https://shatteredpixel.com/shatteredpd/) is an open-source traditional roguelike dungeon crawler with randomized levels and enemies, and hundreds of items to collect and use. It's based on the [source code of Pixel Dungeon](https://github.com/00-Evan/pixel-dungeon-gradle), by [Watabou](https://watabou.itch.io/).
 
 Shattered Pixel Dungeon currently compiles for Android, iOS, and Desktop platforms. You can find official releases of the game on:

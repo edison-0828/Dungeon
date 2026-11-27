@@ -3,10 +3,14 @@ include ':SPD-classes'
 include ':core'
 
 //platform modules
-include ':android'
-include ':ios'
-include ':desktop'
 include ':html'
+
+// TapTap H5 is the primary distribution. Native launchers remain opt-in.
+if (gradle.startParameter.projectProperties.get('nativePlatforms') == 'true') {
+    include ':android'
+    include ':ios'
+    include ':desktop'
+}
 
 //service modules
 include ':services'

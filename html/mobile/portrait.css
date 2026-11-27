@@ -1,0 +1,34 @@
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+body {
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: var(--game-vh, 100vh);
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+             env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    background: #000;
+    --game-available-width: calc(var(--game-vw, 100vw) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+    --game-available-height: calc(var(--game-vh, 100vh) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+}
+body > div {
+    flex: none;
+    width: min(var(--game-available-width), calc(var(--game-available-height) * 3 / 5)) !important;
+    height: min(var(--game-available-height), calc(var(--game-available-width) * 5 / 3)) !important;
+}
+#canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    border: none;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}

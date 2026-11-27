@@ -60,6 +60,10 @@ public class BuildWeb {
 		}
 
 		File output = new File(moduleDir, "build/dist");
+		Path distributedMessages = new File(output, "webapp/assets/messages").toPath().toAbsolutePath().normalize();
+		Path buildRoot = new File(moduleDir, "build").toPath().toAbsolutePath().normalize();
+		if (!distributedMessages.startsWith(buildRoot)) throw new IOException("Message output is outside the build directory");
+		if (Files.exists(distributedMessages)) deleteTree(distributedMessages);
 		WebBackend backend = new WebBackend()
 				.setHtmlTitle("Cinder Vault")
 				.setHtmlWidth(480)
@@ -82,6 +86,10 @@ public class BuildWeb {
 		writeAdAssets(moduleDir, webapp);
 		Files.copy(new File(moduleDir, "cloud/tap-cloud.js").toPath(),
 				new File(webapp, "scripts/tap-cloud.js").toPath(), StandardCopyOption.REPLACE_EXISTING);
+		for (String mobileAsset : new String[]{"portrait.css", "portrait.js"}) {
+			Files.copy(new File(moduleDir, "mobile/" + mobileAsset).toPath(),
+					new File(webapp, "scripts/" + mobileAsset).toPath(), StandardCopyOption.REPLACE_EXISTING);
+		}
 		File index = new File(webapp, "index.html");
 		String html = Files.readString(index.toPath(), StandardCharsets.UTF_8);
 		html = insertPageChrome(html);
@@ -153,18 +161,10 @@ public class BuildWeb {
 	private static String insertPageChrome(String html) throws IOException {
 		if (!html.contains("name=\"viewport\"")) {
 			html = html.replace("<head>",
-					"<head>\n        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">");
+					"<head>\n        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">");
 		}
-		String fit = "\n            html, body { width: 100%; max-width: 100%; overflow: hidden; }\n"
-				+ "            body > div { max-width: 100vw; max-height: 100vh; }\n"
-				+ "            #canvas {\n"
-				+ "                width: min(100vw, calc(100vh * 480 / 800)) !important;\n"
-				+ "                height: min(100vh, calc(100vw * 800 / 480)) !important;\n"
-				+ "                max-width: 100vw !important;\n"
-				+ "                max-height: 100vh !important;\n"
-				+ "            }\n        ";
-		if (!html.contains("100vw, calc(100vh * 480 / 800)")) {
-			html = html.replace("</style>", fit + "</style>");
+		if (!html.contains("scripts/portrait.css")) {
+			html = html.replace("</head>", "<link rel=\"stylesheet\" href=\"scripts/portrait.css\">\n    </head>");
 		}
 		String game = "<script type=\"text/javascript\" charset=\"utf-8\" src=\"game.js\"></script>";
 		if (!html.contains(game)) {
@@ -185,6 +185,9 @@ public class BuildWeb {
 		}
 		if (!html.contains("scripts/tap-cloud.js")) {
 			html = html.replace(game, "<script src=\"scripts/tap-cloud.js\"></script>\n        " + game);
+		}
+		if (!html.contains("scripts/portrait.js")) {
+			html = html.replace(game, "<script src=\"scripts/portrait.js\"></script>\n        " + game);
 		}
 		return html;
 	}
@@ -208,6 +211,9 @@ public class BuildWeb {
 
 			@Override
 			public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+				String relative = from.relativize(file).toString().replace('\\', '/');
+				if (relative.startsWith("messages/") && relative.endsWith(".properties")
+						&& !relative.endsWith("_zh.properties")) return FileVisitResult.CONTINUE;
 				Path dest = to.resolve(from.relativize(file));
 				Files.createDirectories(dest.getParent());
 				Files.copy(file, dest, StandardCopyOption.REPLACE_EXISTING);

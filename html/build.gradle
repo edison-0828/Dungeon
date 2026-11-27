@@ -52,6 +52,28 @@ tasks.register('distWeb', JavaExec) {
     workingDir = project.projectDir
 }
 
+tasks.register('packageTapTap', Zip) {
+    group = 'build'
+    description = 'Package TapTap H5 with exactly one top-level game directory.'
+    dependsOn distWeb
+    archiveFileName = "CinderVault-TapTap-H5-${project.version}-zh-portrait.zip"
+    destinationDirectory = layout.buildDirectory.dir('packages')
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    into('game') {
+        from(layout.buildDirectory.dir('dist/webapp')) {
+            include 'index.html', 'game.js', 'assets/**', 'scripts/**'
+        }
+        into('assets') { from(rootProject.file('LICENSE.txt')) }
+    }
+    doFirst {
+        if (!layout.buildDirectory.file('dist/webapp/index.html').get().asFile.isFile()
+                || !layout.buildDirectory.file('dist/webapp/game.js').get().asFile.isFile()) {
+            throw new GradleException('Build the H5 distribution before packaging.')
+        }
+    }
+}
+
 tasks.register('testTapBridges', Exec) {
     group = 'verification'
     description = 'Exercise H5 ad and cloud SDK callbacks without contacting TapTap.'
